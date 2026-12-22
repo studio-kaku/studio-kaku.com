@@ -179,6 +179,12 @@ const structuredData = {
       (function () {
         const KEY = 'sk-lang';
 
+        // The language choice is only remembered for the current visit
+        // (sessionStorage), so every new visit opens in English unless the
+        // address itself is a Japanese (/ja/) page. Clear the old permanent
+        // setting so phones that once saw Japanese go back to English.
+        localStorage.removeItem(KEY);
+
         function applyLang(lang: string) {
           const isJa = lang === 'ja';
           document.documentElement.classList.toggle('lang-ja', isJa);
@@ -201,7 +207,6 @@ const structuredData = {
             btn.classList.toggle('border-brand-text', active);
           });
 
-          localStorage.setItem(KEY, lang);
         }
 
         // Pages with a real Japanese/English counterpart (/ja/...) switch by
@@ -210,10 +215,11 @@ const structuredData = {
           const alt = document.querySelector('link[rel="alternate"][hreflang="' + lang + '"]') as HTMLLinkElement | null;
           const altPath = alt && new URL(alt.href).pathname;
           if (altPath && altPath !== window.location.pathname) {
-            localStorage.setItem(KEY, lang);
+            sessionStorage.setItem(KEY, lang);
             window.location.href = altPath + window.location.hash;
             return;
           }
+          sessionStorage.setItem(KEY, lang);
           applyLang(lang);
         }
 
@@ -222,7 +228,10 @@ const structuredData = {
           setLang(document.documentElement.lang === 'ja' ? 'en' : 'ja');
         };
 
-        applyLang(document.documentElement.dataset.pageLang || localStorage.getItem(KEY) || 'en');
+        // English pages that have a /ja/ twin always show English; pages
+        // without one follow the choice made earlier in this visit.
+        const hasJaTwin = !!document.querySelector('link[rel="alternate"][hreflang="ja"]');
+        applyLang(document.documentElement.dataset.pageLang || (hasJaTwin ? 'en' : sessionStorage.getItem(KEY)) || 'en');
       })();
     </script>
 
