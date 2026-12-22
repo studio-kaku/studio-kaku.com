@@ -5,16 +5,44 @@ import { ja } from '../data/ja.js';
 
 const showArtistCollection = false;
 const featuredProjects = projects.filter(p => !p.journal && !p.hidden && p.slug !== 'tcs-2025').slice(0, 5);
-// Big photo shown under the headline on phones
+// Big photo shown under the headline on phones (option A)
 const heroProject = featuredProjects[0];
+// Full-screen slideshow with the headline on top (option B, preview with ?hero=b)
+const heroSlides = featuredProjects.slice(0, 4);
 const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
 ---
 
 <Layout title="Home" titleJa="Studio Kaku | 東京の額装・アートコンサルティング" descriptionJa="Studio Kakuは東京を拠点に、額装・設置・アートキュレーション・クリエイティブディレクションを手がけるスタジオです。ギャラリー、ホテル、個人邸、アートフェアのために、作品にふさわしい場をつくります。" description="Studio Kaku is a Tokyo-based studio specialising in art framing, installation, curation and creative direction, for galleries, hotels, private residences and art fairs.">
+  <!-- Phone hero, option B: full-screen slideshow with the headline on top.
+       Only shown when the address ends in ?hero=b, for comparing with option A. -->
+  <script is:inline>if (/[?&]hero=b\b/.test(location.search)) document.documentElement.classList.add('hero-b-on');</script>
+  <section class="hero-b md:!hidden relative overflow-hidden bg-brand-text" style="height: calc(100svh - 97px);">
+    {heroSlides.map((p, i) => (
+      <a href={`/projects/${p.slug}`} class="hero-slide absolute inset-0 block" style={`animation-delay: ${i * 5}s;`}>
+        <img
+          src={`/projects/${p.slug}/${encodeURIComponent(p.cover)}`}
+          alt={p.title}
+          class="w-full h-full object-cover"
+          loading={i === 0 ? 'eager' : 'lazy'}
+        />
+        <p class="absolute top-5 right-6 text-[11px] text-white/85 tracking-widest uppercase" data-en={p.title} data-ja={p.titleJa ?? ja(p.title)}>{p.title}</p>
+      </a>
+    ))}
+    <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+    <p
+      class="absolute left-8 right-8 bottom-10 font-display uppercase leading-[1.1] text-white pointer-events-none"
+      style="font-size: 2.4rem;"
+      data-en="Where art<br />finds its place."
+      data-ja="アートを、<br />その場所へ。"
+    >
+      Where art<br />finds its place.
+    </p>
+  </section>
+
   <!-- Hero -->
-  <section class="px-8 md:px-12 pt-10 md:pt-16 pb-6 md:pb-8">
+  <section class="hero-a px-8 md:px-12 pt-10 md:pt-16 pb-6 md:pb-8">
     <h1
-      class="font-display uppercase leading-[1.15] mb-8"
+      class="hero-a-only font-display uppercase leading-[1.15] mb-8"
       style="font-size: clamp(1.75rem, 4vw, 3.5rem);"
       data-en="Where art<br />finds its place."
       data-ja="アートを、<br />その場所へ。"
@@ -22,7 +50,7 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
       Where art<br />finds its place.
     </h1>
     {heroProject && (
-      <a href={`/projects/${heroProject.slug}`} class="md:hidden block -mx-8 mb-8">
+      <a href={`/projects/${heroProject.slug}`} class="hero-a-only md:hidden block -mx-8 mb-8">
         <div class="aspect-[4/5] overflow-hidden">
           <img
             src={`/projects/${heroProject.slug}/${encodeURIComponent(heroProject.cover)}`}
@@ -356,6 +384,33 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
 </Layout>
 
 <style>
+  /* Phone hero: option A by default, option B with ?hero=b */
+  .hero-b { display: none; }
+  @media (max-width: 767px) {
+    :global(html.hero-b-on) .hero-b { display: block; }
+    :global(html.hero-b-on) .hero-a-only { display: none; }
+    :global(html.hero-b-on) .hero-a { padding-top: 2rem; }
+  }
+  /* Each slide is visible for ~5s, then cross-fades to the next (20s loop) */
+  .hero-slide { opacity: 0; animation: hero-fade 20s infinite; }
+  .hero-slide:first-of-type { opacity: 1; }
+  .hero-slide img { animation: hero-zoom 20s infinite; animation-delay: inherit; }
+  @keyframes hero-fade {
+    0% { opacity: 0; z-index: 1; }
+    4% { opacity: 1; }
+    25% { opacity: 1; }
+    30% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  @keyframes hero-zoom {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.06); }
+    100% { transform: scale(1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide, .hero-slide img { animation: none; }
+    .hero-slide:not(:first-of-type) { display: none; }
+  }
   .client-logo { height: var(--h); }
   @media (min-width: 768px) {
     .client-logo { height: calc(var(--h) * 1.4); }
