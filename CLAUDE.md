@@ -43,7 +43,7 @@ All design tokens are in `tailwind.config.mjs` under `theme.extend.colors.brand`
 |-------|---------|------------------------------|
 | `brand-bg` | Page background | `#FAFAF8` warm white |
 | `brand-text` | Primary text | `#1C1C1C` near-black |
-| `brand-muted` | Secondary text | `#8A8A8A` grey |
+| `brand-muted` | Secondary text | `#6B6B6B` grey |
 | `brand-accent` | Highlight / bullet | `#B5A694` warm taupe |
 | `brand-border` | Dividers / outlines | `#E5E3DF` |
 

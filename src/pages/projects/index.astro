@@ -15,13 +15,13 @@ const mainProjects = projects.filter(p => !p.journal && !p.hidden);
 
   <!-- Projects grid -->
   <section class="px-8 md:px-16 pb-24">
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-5 md:gap-7">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-5 md:gap-7">
       {mainProjects.map((project, i) => {
         const featured = i % 5 === 0;
         return (
           <a
             href={`/projects/${project.slug}`}
-            class={`group${featured ? ' col-span-2' : ''}`}
+            class={`group${featured ? ' sm:col-span-2' : ''}`}
             data-fade
             style={`transition-delay: ${(i % 3) * 80}ms`}
           >

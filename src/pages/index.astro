@@ -5,6 +5,8 @@ import { ja } from '../data/ja.js';
 
 const showArtistCollection = false;
 const featuredProjects = projects.filter(p => !p.journal && !p.hidden && p.slug !== 'tcs-2025').slice(0, 5);
+// Big photo shown under the headline on phones
+const heroProject = featuredProjects[0];
 const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
 ---
 
@@ -19,6 +21,19 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
     >
       Where art<br />finds its place.
     </h1>
+    {heroProject && (
+      <a href={`/projects/${heroProject.slug}`} class="md:hidden block -mx-8 mb-8">
+        <div class="aspect-[4/5] overflow-hidden">
+          <img
+            src={`/projects/${heroProject.slug}/${encodeURIComponent(heroProject.cover)}`}
+            alt={heroProject.title}
+            class="w-full h-full object-cover"
+            fetchpriority="high"
+          />
+        </div>
+        <p class="px-8 mt-3 text-xs text-brand-muted tracking-widest uppercase" data-en={heroProject.title} data-ja={heroProject.titleJa ?? ja(heroProject.title)}>{heroProject.title}</p>
+      </a>
+    )}
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-8 border-t border-brand-border pt-8">
       <p
         class="text-brand-muted text-base leading-relaxed max-w-md"
@@ -135,11 +150,11 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
         View all
       </a>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-5 md:gap-7">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-5 md:gap-7">
       {featuredProjects.map((project, i) => {
         const featured = i === 0;
         return (
-          <a href={`/projects/${project.slug}`} class={`group${featured ? ' col-span-2' : ''}`} data-fade style={`transition-delay: ${(i % 3) * 80}ms`}>
+          <a href={`/projects/${project.slug}`} class={`group${featured ? ' sm:col-span-2' : ''}`} data-fade style={`transition-delay: ${(i % 3) * 80}ms`}>
             <div class="overflow-hidden aspect-[3/2]">
               <img
                 src={`/projects/${project.slug}/${encodeURIComponent(project.cover)}`}
@@ -255,18 +270,18 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
     ].map((service, i) => (
       <a
         href={service.href}
-        class="group flex items-center justify-between gap-8 px-8 md:px-12 py-8 border-t border-brand-border hover:bg-brand-border/30 transition-colors"
+        class="group flex flex-col md:flex-row md:items-center md:justify-between gap-5 md:gap-8 px-8 md:px-12 py-8 border-t border-brand-border hover:bg-brand-border/30 transition-colors"
         data-fade
         style={`transition-delay: ${i * 60}ms`}
       >
-        <div class="flex items-baseline gap-6 md:gap-10 min-w-0">
+        <div class="flex items-baseline gap-4 md:gap-10 min-w-0">
           <span class="text-brand-muted text-xs tracking-widest uppercase flex-shrink-0 w-6">{service.num}</span>
           <div class="min-w-0">
             <p class="font-display uppercase leading-none mb-2" style="font-size: clamp(1rem, 2vw, 1.5rem); -webkit-text-stroke: 0;" data-en={service.title} data-ja={service.titleJa}>{service.title}</p>
-            <p class="text-brand-muted text-sm leading-relaxed max-w-md" data-en={service.description} data-ja={service.descJa}>{service.description}</p>
+            <p class="text-brand-muted text-base md:text-sm leading-relaxed max-w-md" data-en={service.description} data-ja={service.descJa}>{service.description}</p>
           </div>
         </div>
-        <div class="flex-shrink-0 w-28 h-20 md:w-40 md:h-28 overflow-hidden">
+        <div class="order-first md:order-none flex-shrink-0 w-full aspect-[3/2] md:aspect-auto md:w-40 md:h-28 overflow-hidden">
           <img
             src={service.img}
             alt={service.title}
@@ -286,22 +301,24 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
   <!-- Selected Clients -->
   <section class="px-8 md:px-12 py-12 md:py-20 border-t border-brand-border">
     <p class="text-brand-muted text-xs tracking-widest uppercase mb-12" data-en="Selected Clients" data-ja="主なクライアント">Selected Clients</p>
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-8 gap-y-10 items-center">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 md:gap-x-8 md:gap-y-12 items-center">
       {[
-        { src: '/images/logos/ceysson-benetiere.jpg', alt: 'Ceysson & Bénétière', xl: true },
-        { src: '/images/logos/haneda.png', alt: 'Haneda Japan Airport Terminal', large: true },
-        { src: '/images/logos/soho-house.png', alt: 'Soho House', large: true },
-        { src: '/images/logos/mitsui-fudosan.png', alt: 'Mitsui Fudosan', large: true },
-        { src: '/images/logos/gallery-ether.png', alt: 'Gallery Ether', large: true },
-        { src: '/images/logos/bluebell.jpg', alt: 'Bluebell', large: true },
-        { src: '/images/logos/tokyo-american-club.webp', alt: 'Tokyo American Club', small: true },
-        { src: '/images/logos/isetan.svg', alt: 'Isetan', small: true },
-        { src: '/images/logos/courtyard-hiroo.png', alt: 'Courtyard Hiroo' },
-        { src: '/images/logos/ultra-super-new.png', alt: 'Ultra Super New', small: true },
-        { src: '/images/logos/somsoc-gallery.png', alt: 'Somsoc Gallery', small: true },
-      ].map(({ src, alt, large, small, xl }) => (
-        <div class="flex items-center justify-center h-20">
-          <img src={src} alt={alt} class={`w-auto object-contain mix-blend-multiply opacity-90 hover:opacity-100 transition-opacity duration-300 ${xl ? 'max-h-32 max-w-[340px]' : large ? 'max-h-24 max-w-[280px]' : small ? 'max-h-10 max-w-[140px]' : 'max-h-12 max-w-[160px]'}`} loading="lazy" />
+        // h = logo height on phones (px); scaled up 1.4x on larger screens.
+        // Logos in /trimmed have their empty margins cropped off.
+        { src: '/images/logos/trimmed/ceysson-benetiere.png', alt: 'Ceysson & Bénétière', h: 20 },
+        { src: '/images/logos/trimmed/haneda.png', alt: 'Haneda Japan Airport Terminal', h: 32 },
+        { src: '/images/logos/trimmed/soho-house.png', alt: 'Soho House', h: 46 },
+        { src: '/images/logos/trimmed/mitsui-fudosan.png', alt: 'Mitsui Fudosan', h: 36 },
+        { src: '/images/logos/trimmed/gallery-ether.png', alt: 'Gallery Ether', h: 19 },
+        { src: '/images/logos/trimmed/bluebell.png', alt: 'Bluebell', h: 30 },
+        { src: '/images/logos/trimmed/tokyo-american-club.png', alt: 'Tokyo American Club', h: 44 },
+        { src: '/images/logos/isetan.svg', alt: 'Isetan', h: 30 },
+        { src: '/images/logos/courtyard-hiroo.png', alt: 'Courtyard Hiroo', h: 44 },
+        { src: '/images/logos/ultra-super-new.png', alt: 'Ultra Super New', h: 42 },
+        { src: '/images/logos/somsoc-gallery.png', alt: 'Somsoc Gallery', h: 46 },
+      ].map(({ src, alt, h }) => (
+        <div class="flex items-center justify-center h-16 md:h-24">
+          <img src={src} alt={alt} style={`--h: ${h}px`} class="client-logo w-auto max-w-full object-contain mix-blend-multiply opacity-90 hover:opacity-100 transition-opacity duration-300" loading="lazy" />
         </div>
       ))}
     </div>
@@ -337,3 +354,10 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
     </div>
   </section>
 </Layout>
+
+<style>
+  .client-logo { height: var(--h); }
+  @media (min-width: 768px) {
+    .client-logo { height: calc(var(--h) * 1.4); }
+  }
+</style>
