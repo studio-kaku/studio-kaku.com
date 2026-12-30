@@ -302,11 +302,11 @@ import Layout from '../layouts/Layout.astro';
     }
 
     // Apply on load and whenever language toggles
-    applySelectLang(localStorage.getItem('sk-lang') || 'en');
+    applySelectLang(document.documentElement.lang);
     const origToggle = (window as any).toggleLang;
     (window as any).toggleLang = function () {
       origToggle?.();
-      applySelectLang(localStorage.getItem('sk-lang') || 'en');
+      applySelectLang(document.documentElement.lang);
     };
 
     if (serviceSelect && framingFields) {
@@ -329,7 +329,7 @@ import Layout from '../layouts/Layout.astro';
     if (form && success) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = (localStorage.getItem('sk-lang') || 'en') === 'ja' ? '送信中…' : 'Sending…'; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = document.documentElement.lang === 'ja' ? '送信中…' : 'Sending…'; }
 
         const data = new FormData(form);
         const firstName = (data.get('first_name') as string || '').trim();
@@ -348,7 +348,7 @@ import Layout from '../layouts/Layout.astro';
           if (glass) framingData.glass_type = glass;
         }
 
-        const lang = localStorage.getItem('sk-lang') || 'en';
+        const lang = document.documentElement.lang;
         const phone = (data.get('phone') as string || '').trim();
         const city = (data.get('city') as string || '').trim();
         const payload = {
@@ -381,7 +381,7 @@ import Layout from '../layouts/Layout.astro';
           form.classList.add('hidden');
           success.classList.remove('hidden');
         } else {
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = (localStorage.getItem('sk-lang') || 'en') === 'ja' ? '送信する' : 'Send Enquiry'; }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = document.documentElement.lang === 'ja' ? '送信する' : 'Send Enquiry'; }
           alert('Something went wrong. Please email us at hello@studio-kaku.com');
         }
       });

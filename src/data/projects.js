@@ -1,6 +1,26 @@
 export const projects = [
   // ── Journal entries (journal: true), newest first ──────────────────────
 
+  // November 2026
+  {
+    slug: "tods-nov-2026",
+    journal: true,
+    title: "Tod's",
+    tagline: "Framing & installation",
+    subtitle: "Boutique",
+    year: "November 2026",
+    credits: [
+      { label: "Client", value: "Tod's" },
+      { label: "Framing & Installation", value: "Studio Kaku" },
+    ],
+    description: "Framing and installation of a series of paintings for Tod's.",
+    descriptionJa: `Tod'sのために、絵画シリーズの額装と設置を手がけました。`,
+    cover: "IMG_0364.jpg",
+    images: [
+      "IMG_0364.jpg",
+      "IMG_0357.jpg","IMG_0366.jpg",
+    ],
+  },
   // October 2026
   {
     slug: "mona-oct-2026",

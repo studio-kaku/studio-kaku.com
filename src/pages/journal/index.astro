@@ -16,7 +16,7 @@ const entries = projects.filter(p => p.journal && !p.hidden);
   </section>
 
   <section class="px-8 md:px-12 pb-20 border-t border-brand-border pt-10">
-    <div class="grid grid-cols-2 md:grid-cols-3 gap-5 md:gap-7">
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-8 md:gap-7">
       {entries.map((entry, i) => (
         <a
           href={`/projects/${entry.slug}`}
@@ -33,7 +33,7 @@ const entries = projects.filter(p => p.journal && !p.hidden);
             />
           </div>
           <p class="text-xs text-brand-muted tracking-widest uppercase mb-1" data-en={entry.year} data-ja={ja(entry.year)}>{entry.year}</p>
-          <p class="font-display uppercase leading-tight text-lg group-hover:opacity-50 transition-opacity" data-en={entry.title} data-ja={entry.titleJa ?? ja(entry.title)}>{entry.title}</p>
+          <p class="font-display uppercase leading-tight text-base md:text-lg break-words group-hover:opacity-50 transition-opacity" data-en={entry.title} data-ja={entry.titleJa ?? ja(entry.title)}>{entry.title}</p>
           {entry.tagline && (
             <p class="text-xs text-brand-muted mt-1" data-en={entry.tagline} data-ja={ja(entry.tagline)}>{entry.tagline}</p>
           )}
