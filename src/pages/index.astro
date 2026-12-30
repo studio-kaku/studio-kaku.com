@@ -5,30 +5,35 @@ import { ja } from '../data/ja.js';
 
 const showArtistCollection = false;
 const featuredProjects = projects.filter(p => !p.journal && !p.hidden && p.slug !== 'tcs-2025').slice(0, 5);
-// Big photo shown under the headline on phones (option A)
-const heroProject = featuredProjects[0];
-// Full-screen slideshow with the headline on top (option B, preview with ?hero=b)
-const heroSlides = featuredProjects.slice(0, 4);
+// Full-screen slideshow at the top of the page on phones.
+// Photos are lighter copies in /images/hero, chosen so they don't repeat
+// the Projects or Journal photos further down the page.
+const heroSlides = [
+  { slug: 'body-language', img: 'body-language.jpg' },
+  { slug: 'rothko-framing', img: 'rothko-framing.jpg' },
+  { slug: 'haneda-tcs-2024', img: 'haneda-tcs-2024.jpg' },
+  { slug: 'kyoto-sequence-art', img: 'kyoto-sequence.jpg' },
+].map(({ slug, img }) => ({ ...projects.find(p => p.slug === slug), heroImg: `/images/hero/${img}` }))
+ .filter(p => p.title);
 const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
 ---
 
 <Layout title="Home" titleJa="Studio Kaku | 東京の額装・アートコンサルティング" descriptionJa="Studio Kakuは東京を拠点に、額装・設置・アートキュレーション・クリエイティブディレクションを手がけるスタジオです。ギャラリー、ホテル、個人邸、アートフェアのために、作品にふさわしい場をつくります。" description="Studio Kaku is a Tokyo-based studio specialising in art framing, installation, curation and creative direction, for galleries, hotels, private residences and art fairs.">
-  <!-- Phone hero, option B: full-screen slideshow with the headline on top.
-       Only shown when the address ends in ?hero=b, for comparing with option A. -->
-  <script is:inline>if (/[?&]hero=b\b/.test(location.search)) document.documentElement.classList.add('hero-b-on');</script>
-  <section class="hero-b md:!hidden relative overflow-hidden bg-brand-text" style="height: calc(100svh - 97px);">
+  <!-- Phone hero: full-screen slideshow with the headline on top (hidden on desktop) -->
+  <section class="hero-phone md:hidden relative overflow-hidden bg-brand-text" style="height: calc(100svh - 97px);">
     {heroSlides.map((p, i) => (
       <a href={`/projects/${p.slug}`} class="hero-slide absolute inset-0 block" style={`animation-delay: ${i * 5}s;`}>
         <img
-          src={`/projects/${p.slug}/${encodeURIComponent(p.cover)}`}
+          src={p.heroImg}
           alt={p.title}
           class="w-full h-full object-cover"
           loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
         />
         <p class="absolute top-5 right-6 text-[11px] text-white/85 tracking-widest uppercase" data-en={p.title} data-ja={p.titleJa ?? ja(p.title)}>{p.title}</p>
       </a>
     ))}
-    <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+    <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-black/80 via-black/25 to-black/20"></div>
     <p
       class="absolute z-20 left-8 right-8 bottom-10 font-display uppercase leading-[1.1] text-white pointer-events-none"
       style="font-size: 2.4rem;"
@@ -40,29 +45,16 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
   </section>
 
   <!-- Hero -->
-  <section class="hero-a px-8 md:px-12 pt-10 md:pt-16 pb-6 md:pb-8">
+  <section class="px-8 md:px-12 pt-8 md:pt-16 pb-6 md:pb-8">
     <h1
-      class="hero-a-only font-display uppercase leading-[1.15] mb-8"
+      class="hidden md:block font-display uppercase leading-[1.15] mb-8"
       style="font-size: clamp(1.75rem, 4vw, 3.5rem);"
       data-en="Where art<br />finds its place."
       data-ja="アートを、<br />その場所へ。"
     >
       Where art<br />finds its place.
     </h1>
-    {heroProject && (
-      <a href={`/projects/${heroProject.slug}`} class="hero-a-only md:hidden block -mx-8 mb-8">
-        <div class="aspect-[4/5] overflow-hidden">
-          <img
-            src={`/projects/${heroProject.slug}/${encodeURIComponent(heroProject.cover)}`}
-            alt={heroProject.title}
-            class="w-full h-full object-cover"
-            fetchpriority="high"
-          />
-        </div>
-        <p class="px-8 mt-3 text-xs text-brand-muted tracking-widest uppercase" data-en={heroProject.title} data-ja={heroProject.titleJa ?? ja(heroProject.title)}>{heroProject.title}</p>
-      </a>
-    )}
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-8 border-t border-brand-border pt-8">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-8 md:border-t md:border-brand-border md:pt-8">
       <p
         class="text-brand-muted text-base leading-relaxed max-w-md"
         data-en="From the first conversation to the final installation, we bring together specialist framing, art care and consultancy for hotels, collectors and galleries who want art to do more than fill a wall."
@@ -384,13 +376,6 @@ const journalEntries = projects.filter(p => p.journal && !p.hidden).slice(0, 8);
 </Layout>
 
 <style>
-  /* Phone hero: option A by default, option B with ?hero=b */
-  .hero-b { display: none; }
-  @media (max-width: 767px) {
-    :global(html.hero-b-on) .hero-b { display: block; }
-    :global(html.hero-b-on) .hero-a-only { display: none; }
-    :global(html.hero-b-on) .hero-a { padding-top: 2rem; }
-  }
   /* Each slide is visible for ~5s, then cross-fades to the next (20s loop) */
   .hero-slide { opacity: 0; animation: hero-fade 20s infinite; }
   .hero-slide:first-of-type { opacity: 1; }
